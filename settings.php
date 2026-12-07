@@ -21,6 +21,7 @@
  * @copyright  2019 Klara Saary, Benedikt Schneider
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
 
 // Possible places in admin menu: root, users, courses, reports, (admin) tools.
@@ -34,7 +35,7 @@ $ADMIN->add('supportercategory', new admin_externalpage(
     // Require only basic support capabilities.
     [
         'moodle/site:viewparticipants',
-        'moodle/user:viewdetails',
+        'moodle/user:viewalldetails',
         'moodle/course:viewhiddencourses',
         'moodle/course:view',
     ]

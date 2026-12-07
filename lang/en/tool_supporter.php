@@ -21,6 +21,7 @@
  * @copyright  2019 Benedikt Schneider, Klara Saary
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 $string['beingduplicated'] = "The course is being duplicated. This may take a while.";
 $string['enable_selfenrolment'] = 'Activate self enrolment and set password';
 $string['level'] = 'Level';
