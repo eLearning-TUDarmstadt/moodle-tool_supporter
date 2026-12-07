@@ -52,7 +52,8 @@ class create_new_course implements renderable, templatable {
             $row->path = substr($row->path, 1); // Delete first Slash.
             $path = explode("/", $row->path);
             $row->name = '';
-            foreach ($path as $entry) { // Get name for each /path/-element.
+            // Get name for each /path/-element.
+            foreach ($path as $entry) {
                 $row->name = $row->name . " / " . format_string($categoriesnamearray[$entry]);
             }
             $categories[] = (array)$row;
