@@ -21,6 +21,7 @@
  * @copyright  2019 Benedikt Schneider, Klara Saary
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace tool_supporter;
 
 defined('MOODLE_INTERNAL') || die;
@@ -292,7 +293,6 @@ class external extends external_api {
         }
         \require_capability('moodle/user:viewalldetails', $context);
         \require_capability('moodle/site:viewuseridentity', $context);
-        //\require_capability('moodle/user:viewdetails', $context);
 
         // Parameters validation.
         self::validate_parameters(self::get_user_information_parameters(), ['userid' => $userid]);
