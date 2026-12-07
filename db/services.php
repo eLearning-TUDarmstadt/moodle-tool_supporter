@@ -43,7 +43,7 @@ $functions = [
         'description' => 'Get detailed user information (clicking on a user)',
         'type'        => 'read',
         'ajax'        => true,
-        'capabilities' => 'moodle/user:viewdetails',
+        'capabilities' => 'moodle/user:viewalldetails,moodle/site:viewuseridentity',
     ],
     'tool_supporter_get_courses' => [
         'classname'   => 'tool_supporter\external',

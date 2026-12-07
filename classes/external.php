@@ -287,7 +287,12 @@ class external extends external_api {
 
         $context = \context_system::instance();
         self::validate_context($context);
-        \require_capability('moodle/user:viewdetails', $context);
+        if (isguestuser()) {
+            throw new \require_login_exception('Guest access is not allowed');
+        }
+        \require_capability('moodle/user:viewalldetails', $context);
+        \require_capability('moodle/site:viewuseridentity', $context);
+        //\require_capability('moodle/user:viewdetails', $context);
 
         // Parameters validation.
         self::validate_parameters(self::get_user_information_parameters(), ['userid' => $userid]);

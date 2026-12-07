@@ -34,7 +34,7 @@ $ADMIN->add('supportercategory', new admin_externalpage(
     // Require only basic support capabilities.
     [
         'moodle/site:viewparticipants',
-        'moodle/user:viewdetails',
+        'moodle/user:viewalldetails',
         'moodle/course:viewhiddencourses',
         'moodle/course:view',
     ]
