@@ -227,17 +227,21 @@ Example context (json):
 	                            {{#users}}
 	                            <tr>
                                     <td hidden="">{{id}}</td>
-	                                <td>{{enrol_name}}</td>
+	                                <td>{{#enrolments}}{{name}}<br>{{/enrolments}}</td>
 	                                <td>{{username}}</td>
 	                                <td>{{firstname}}</td>
 	                                <td>{{lastname}}</td>
 	                                <td>{{{roles}}}</td>
 	                                <td>{{lastaccess}}</td>
-	                                <td>
-                                        <a href="{{wwwroot}}/enrol/unenroluser.php?id={{#courseDetails}}{{id}}{{/courseDetails}}&ue={{enrol_id}}" target="_blank">
-						            	    {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
-						                </a>
-                                    </td>
+									<td>
+                                    {{#enrolments}}
+                                        <div>
+                                            <a href="{{wwwroot}}/enrol/unenroluser.php?id={{#courseDetails}}{{id}}{{/courseDetails}}&ue={{id}}" target="_blank">
+                                                {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
+                                            </a>
+                                        </div>
+                                    {{/enrolments}}
+									</td>
 	                            </tr>
 	                            {{/users}}
 	                        </tbody>

@@ -24,10 +24,13 @@
 
 $string['beingduplicated'] = "The course is being duplicated. This may take a while.";
 $string['enable_selfenrolment'] = 'Activate self enrolment and set password';
+$string['Error-Message'] = 'Error-Message';
+$string['id'] = 'ID';
 $string['level'] = 'Level';
 $string['pagetitle'] = 'Moodle-Supporter';
 $string['plugincategory'] = 'Supporter';
 $string['pluginname'] = 'Supporter';
+$string['possible_problem'] = 'Possible problem';
 $string['privacy:metadata'] = 'This plugin does not save user-specific data, only global settings.';
 $string['refreshcourses'] = 'Refresh';
 $string['refreshusers'] = 'Refresh';

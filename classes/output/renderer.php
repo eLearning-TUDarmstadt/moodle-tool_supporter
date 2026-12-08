@@ -110,18 +110,6 @@ class renderer extends plugin_renderer_base {
     }
 
     /**
-     * Renders the
-     *
-     * @param index_page $getuserinformation
-     * @return bool|string
-     * @throws \moodle_exception
-     */
-    public function render_get_user_information_courses($getuserinformation) {
-        $data = $getuserinformation->export_for_template($this);
-        return parent::render_from_template('tool_supporter/get_user_information', $data);
-    }
-
-    /**
      * Renders the section where users are enrolled into a selected course
      *
      * @param index_page $enrolusersection

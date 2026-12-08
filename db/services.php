@@ -34,7 +34,7 @@ $functions = [
         'description' => 'Get overview of all users',
         'type'        => 'read',
         'ajax'        => true,
-        'capabilities' => 'moodle/site:viewparticipants',
+        'capabilities' => 'moodle/site:viewparticipants,moodle/site:viewuseridentity,moodle/user:viewalldetails',
     ],
     'tool_supporter_get_user_information' => [
         'classname'   => 'tool_supporter\external',
@@ -114,8 +114,8 @@ $functions = [
         'methodname'  => 'get_assignable_roles',
         'classpath'   => 'tool/supporter/classes/external.php',
         'description' => 'Get assignable Roles in the course, e.g. used for enrolling',
-        'type'        => 'read, write',
-        'ajax'        => true,
-        'capabilities' => 'enrol/manual:enrol',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'moodle/course:view',
     ],
 ];

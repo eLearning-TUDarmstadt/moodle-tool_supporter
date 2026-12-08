@@ -233,6 +233,7 @@ Example context (json):
 	                  <th>{{label_level_2}}</th>
 	                  <th>{{#str}}roles{{/str}}</th>
 	                  <th>{{#str}}visible{{/str}}</th>
+	                  <th>{{#str}}enrolmentmethods{{/str}}</th>
 	                  <th></th>
 	                </tr>
 	              </thead>
@@ -245,10 +246,15 @@ Example context (json):
                         <td>{{level_two}}</td> <!-- TUD intern: Fachbereiche -->
                         <td>{{{roles}}}</td>
                         <td>{{visible}}</td>
+                        <td>{{#enrolments}}{{name}}<br>{{/enrolments}}</td>
                         <td>
-                            <a href="{{wwwroot}}/enrol/unenroluser.php?id={{id}}&ue={{enrol_id}}" target="_blank">
-                                {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
-                            </a>
+                            {{#enrolments}}
+                                <div>
+                                    <a href="{{wwwroot}}/enrol/unenroluser.php?id={{id}}&ue={{id}}" target="_blank">
+                                        {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
+                                    </a>
+                                </div>
+                            {{/enrolments}}
                         </td>
 	                </tr>
 	                {{/userscourses}}

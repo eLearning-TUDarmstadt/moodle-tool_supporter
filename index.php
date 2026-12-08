@@ -56,10 +56,9 @@ $coursedetail = $output->render(new \tool_supporter\output\course_detail());
 $PAGE->set_headingmenu($index);
 
 // Force collapsed flat navigation for this page only.
-$oldpref = get_user_preferences('drawer-open-nav');
-set_user_preference('drawer-open-nav', false);
+$PAGE->add_body_class('drawer-closed');
+
 echo $output->header();
-set_user_preference('drawer-open-nav', $oldpref);
 
 echo'
     <div class="row">
