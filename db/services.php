@@ -100,6 +100,15 @@ $functions = [
         'ajax'        => true,
         'capabilities' => 'moodle/course:update',
     ],
+    'tool_supporter_unenrol_user_from_course' => [
+        'classname' => 'tool_supporter\external',
+        'methodname' => 'unenrol_user_from_course',
+        'classpath' => 'tool/supporter/classes/external.php',
+        'description' => 'Unenrols a user from all enrolment methods of a course',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'enrol/manual:unenrol',
+    ],
     'tool_supporter_enrol_user_into_course' => [
         'classname'   => 'tool_supporter\external',
         'methodname'  => 'enrol_user_into_course',

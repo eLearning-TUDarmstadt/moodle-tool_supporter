@@ -234,14 +234,10 @@ Example context (json):
 	                                <td>{{{roles}}}</td>
 	                                <td>{{lastaccess}}</td>
 									<td>
-                                    {{#enrolments}}
-                                        <div>
-                                            <a href="{{wwwroot}}/enrol/unenroluser.php?id={{#courseDetails}}{{id}}{{/courseDetails}}&ue={{id}}" target="_blank">
-                                                {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
-                                            </a>
-                                        </div>
-                                    {{/enrolments}}
-									</td>
+                                    <a href="#" class="tool_supporter-unenrol-user" data-userid="{{id}}" data-courseid="{{#courseDetails}}{{id}}{{/courseDetails}}">
+                                        {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
+                                    </a>
+	                                </td>
 	                            </tr>
 	                            {{/users}}
 	                        </tbody>
@@ -311,8 +307,9 @@ Example context (json):
 
 {{#js}}
 require(['jquery', 'tool_supporter/table_filter', 'tool_supporter/table_sort',
-         'tool_supporter/datatables', 'tool_supporter/load_information', 'tool_supporter/create_new_course'],
-    function($, search, sort, dataTable, loadInformation, createNewCourse) {
+         'tool_supporter/datatables', 'tool_supporter/load_information', 'tool_supporter/create_new_course',
+         'tool_supporter/unenrol'],
+    function($, search, sort, dataTable, loadInformation, createNewCourse, unenrol) {
 
     // Convert userincourse-table to DataTable and add filter functionality to dropdown-menu
     dataTable.useDataTable('#userincourse', [['rolesincourse', '#roledropdown', 5]]);
@@ -327,6 +324,9 @@ require(['jquery', 'tool_supporter/table_filter', 'tool_supporter/table_sort',
     loadInformation.toggleCourseDetails();
     loadInformation.toggleCourseVisibility();
     createNewCourse.duplicateCourse();
+
+    // Unenrol user from all enrolment methods at once.
+    unenrol.init({{#courseDetails}}{{id}}{{/courseDetails}});
 
 });
 {{/js}}

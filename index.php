@@ -41,6 +41,9 @@ $PAGE->requires->css('/admin/tool/supporter/style/dataTables.bootstrap4.css');
 // Needed for Paging-Buttons and spacing in tables, version 1.10.18.
 $PAGE->requires->css('/admin/tool/supporter/style/jquery.dataTables.css');
 $PAGE->requires->css('/admin/tool/supporter/style/styles.css');
+// Needed for confirm dialog when unenrolling users from courses.
+$PAGE->requires->strings_for_js(['unenroltitle', 'unenrolconfirm'], 'tool_supporter');
+$PAGE->requires->strings_for_js(['yes', 'no'], 'moodle');
 
 
 
