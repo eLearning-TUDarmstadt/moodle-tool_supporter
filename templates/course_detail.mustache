@@ -227,17 +227,24 @@ Example context (json):
 	                            {{#users}}
 	                            <tr>
                                     <td hidden="">{{id}}</td>
-	                                <td>{{enrol_name}}</td>
+	                                <td>{{#enrolments}}{{name}}<br>{{/enrolments}}</td>
 	                                <td>{{username}}</td>
 	                                <td>{{firstname}}</td>
 	                                <td>{{lastname}}</td>
 	                                <td>{{{roles}}}</td>
 	                                <td>{{lastaccess}}</td>
-	                                <td>
-                                        <a href="{{wwwroot}}/enrol/unenroluser.php?id={{#courseDetails}}{{id}}{{/courseDetails}}&ue={{enrol_id}}" target="_blank">
-						            	    {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
-						                </a>
-                                    </td>
+									<td>
+										{{#canunenrol}}
+											<a href="#" class="tool_supporter-unenrol" data-userid="{{id}}" data-courseid="{{#courseDetails}}{{id}}{{/courseDetails}}" data-refresh="course">
+												{{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
+											</a>
+										{{/canunenrol}}
+										{{^canunenrol}}
+											<a href="#" class="tool_supporter-unenrol-disabled text-muted" style="cursor: not-allowed;" title="{{#str}}unenrolnotpossible, tool_supporter{{/str}}" onclick="return false;">
+												{{#pix}} i/delete, core{{/pix}}
+											</a>
+										{{/canunenrol}}
+									</td>
 	                            </tr>
 	                            {{/users}}
 	                        </tbody>
@@ -307,8 +314,9 @@ Example context (json):
 
 {{#js}}
 require(['jquery', 'tool_supporter/table_filter', 'tool_supporter/table_sort',
-         'tool_supporter/datatables', 'tool_supporter/load_information', 'tool_supporter/create_new_course'],
-    function($, search, sort, dataTable, loadInformation, createNewCourse) {
+         'tool_supporter/datatables', 'tool_supporter/load_information', 'tool_supporter/create_new_course',
+         'tool_supporter/unenrol'],
+    function($, search, sort, dataTable, loadInformation, createNewCourse, unenrol) {
 
     // Convert userincourse-table to DataTable and add filter functionality to dropdown-menu
     dataTable.useDataTable('#userincourse', [['rolesincourse', '#roledropdown', 5]]);
@@ -323,6 +331,9 @@ require(['jquery', 'tool_supporter/table_filter', 'tool_supporter/table_sort',
     loadInformation.toggleCourseDetails();
     loadInformation.toggleCourseVisibility();
     createNewCourse.duplicateCourse();
+
+    // Unenrol user from all enrolment methods at once.
+    unenrol.init({{#courseDetails}}{{id}}{{/courseDetails}});
 
 });
 {{/js}}

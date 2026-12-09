@@ -233,6 +233,7 @@ Example context (json):
 	                  <th>{{label_level_2}}</th>
 	                  <th>{{#str}}roles{{/str}}</th>
 	                  <th>{{#str}}visible{{/str}}</th>
+	                  <th>{{#str}}enrolmentmethods{{/str}}</th>
 	                  <th></th>
 	                </tr>
 	              </thead>
@@ -245,10 +246,18 @@ Example context (json):
                         <td>{{level_two}}</td> <!-- TUD intern: Fachbereiche -->
                         <td>{{{roles}}}</td>
                         <td>{{visible}}</td>
+                        <td>{{#enrolments}}{{name}}<br>{{/enrolments}}</td>
                         <td>
-                            <a href="{{wwwroot}}/enrol/unenroluser.php?id={{id}}&ue={{enrol_id}}" target="_blank">
-                                {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
-                            </a>
+                            {{#canunenrol}}
+                                <a href="#" class="tool_supporter-unenrol" data-userid="{{userid}}" data-courseid="{{id}}" data-refresh="user">
+                                    {{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
+                                </a>
+                            {{/canunenrol}}
+                            {{^canunenrol}}
+                                <a href="#" class="tool_supporter-unenrol-disabled text-muted" style="cursor: not-allowed;" title="{{#str}}unenrolnotpossible, tool_supporter{{/str}}" onclick="return false;">
+                                    {{#pix}} i/delete, core{{/pix}}
+                                </a>
+                            {{/canunenrol}}
                         </td>
 	                </tr>
 	                {{/userscourses}}
@@ -262,8 +271,8 @@ Example context (json):
 
 {{#js}}
 require(['tool_supporter/table_filter', 'tool_supporter/table_sort', 'tool_supporter/datatables',
-         'tool_supporter/load_information'],
-    function(search, sort, dataTable, loadInformation) {
+         'tool_supporter/load_information', 'tool_supporter/unenrol'],
+    function(search, sort, dataTable, loadInformation, unenrol) {
 
         // Convert table to DataTable and add filter functionality to dropdown-menu.
         dataTable.useDataTable('#userdetailcourses', [['user_detail_levelonecheckbox', '#user_detail_levelonedropdown', 2],
@@ -273,5 +282,7 @@ require(['tool_supporter/table_filter', 'tool_supporter/table_sort', 'tool_suppo
         loadInformation.clickOnCourse('#userdetailcourses');
 
         loadInformation.toggleUserDetails();
+
+        unenrol.init();
     });
 {{/js}}

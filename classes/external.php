@@ -28,8 +28,6 @@ defined('MOODLE_INTERNAL') || die;
 
 global $CFG;
 
-require_once("$CFG->libdir/externallib.php");
-require_once("$CFG->dirroot/webservice/externallib.php");
 require_once("$CFG->dirroot/course/lib.php");
 require_once("$CFG->dirroot/user/lib.php");
 require_once("$CFG->libdir/adminlib.php");
@@ -37,11 +35,11 @@ require_once($CFG->dirroot . '/course/externallib.php');
 require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once("$CFG->dirroot/enrol/locallib.php");
 
-use external_api;
-use external_function_parameters;
-use external_value;
-use external_single_structure;
-use external_multiple_structure;
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_value;
+use core_external\external_single_structure;
+use core_external\external_multiple_structure;
 use invalid_parameter_exception;
 
 /**
@@ -101,8 +99,9 @@ class external extends external_api {
     ) {
         global $DB;
 
-        self::validate_context(\context_coursecat::instance($categoryid));
-        \require_capability('moodle/course:create', \context_system::instance());
+        $categorycontext = \context_coursecat::instance($categoryid);
+        self::validate_context($categorycontext);
+        \require_capability('moodle/course:create', $categorycontext);
 
         $array = [
             'shortname' => $shortname,
@@ -152,9 +151,11 @@ class external extends external_api {
                     "roleid" => get_config('enrol_self', 'roleid')]);
             } else {
                 // If self enrolment is activated for new courses, activate and update it.
-                $selfenrolment->status = 0; // 0 is active!
-                $selfenrolment->password = $selfenrolpassword; // The PW is saved as plain text.
-                $DB->update_record("enrol", $selfenrolment);
+                $plugin = enrol_get_plugin('self');
+                $plugin->update_instance($selfenrolment, (object) [
+                    'status' => ENROL_INSTANCE_ENABLED,
+                    'password' => $selfenrolpassword,
+                ]);
             }
         }
 
@@ -227,8 +228,6 @@ class external extends external_api {
 
         $context = \context_course::instance($courseid);
         self::validate_context($context);
-        // Check that the user has the permission to manual enrol.
-        \require_capability('enrol/manual:enrol', $context);
 
         $params = [
             'userid' => $userid,
@@ -241,6 +240,9 @@ class external extends external_api {
 
         $enrolment = ['courseid' => $courseid, 'userid' => $userid, 'roleid' => $roleid];
         $enrolments[] = $enrolment;
+        // Check that the user has the permissions.
+        \require_capability('moodle/course:view', $context);
+        \require_capability('enrol/manual:enrol', $context);
         \enrol_manual_external::enrol_users($enrolments);
 
         $course = self::get_course_info($courseid);
@@ -328,10 +330,6 @@ class external extends external_api {
 
         $usercourses = enrol_get_users_courses($userid, false, $fields = '*');
 
-        // Get assignable roles with correct role name.
-        $coursecontext = \context_course::instance(1);
-        $assignableroles = \get_assignable_roles($coursecontext);
-
         $categories = $DB->get_records(
             "course_categories",
             null,
@@ -339,8 +337,16 @@ class external extends external_api {
             'id, name, parent, depth, path'
         );
         // Used for unenrolling users.
-        $userenrolments = $DB->get_records_sql('SELECT e.courseid, ue.id FROM {user_enrolments} ue,
-                                               {enrol} e WHERE e.id = ue.enrolid AND ue.userid = ?', [$userid]);
+        $userenrolmentrecords = $DB->get_records_sql(
+            'SELECT ue.id, ue.enrolid, e.courseid FROM {user_enrolments} ue
+       JOIN {enrol} e ON e.id = ue.enrolid WHERE ue.userid = ?',
+            [$userid]
+        );
+
+        $userenrolments = [];
+        foreach ($userenrolmentrecords as $record) {
+            $userenrolments[$record->courseid][] = $record;
+        }
 
         $data['uniquelevelones'] = [];
         $data['uniqueleveltwoes'] = [];
@@ -398,14 +404,36 @@ class external extends external_api {
                 }
 
                 // Get the used Roles the user is enrolled as (teacher, student, ...).
-                $usedroles = get_user_roles(\context_course::instance($course->id), $userid, false);
+                $coursecontext = \context_course::instance($course->id);
+                $usedroles = get_user_roles($coursecontext, $userid, false);
+                $allroles = role_fix_names(get_all_roles($coursecontext), $coursecontext, ROLENAME_ALIAS);
+
                 $course->roles = [];
                 foreach ($usedroles as $role) {
-                    $course->roles[] = $assignableroles[$role->roleid];
+                    if (isset($allroles[$role->roleid])) {
+                        $course->roles[] = $allroles[$role->roleid]->localname;
+                    }
                 }
 
                 // Used for unenrolling users.
-                $course->enrol_id = $userenrolments[$course->id]->id;
+                $enrolments = [];
+                $canunenrol = false;
+                foreach ($userenrolments[$course->id] ?? [] as $enrolment) {
+                    $instance = $DB->get_record('enrol', ['id' => $enrolment->enrolid], '*', MUST_EXIST);
+                    $plugin = enrol_get_plugin($instance->enrol);
+                    $allowunenrol = $plugin->allow_unenrol($instance);
+                    if ($allowunenrol) {
+                        $canunenrol = true;
+                    }
+                    $enrolments[] = [
+                        'id' => $enrolment->id,
+                        'name' => $plugin->get_instance_name($instance),
+                        'canunenrol' => $allowunenrol,
+                    ];
+                }
+                $course->enrolments = $enrolments;
+                $course->canunenrol = $canunenrol;
+                $course->userid = $userid;
 
                 // Support multilang course fullnames.
                 $course->fullname = \core_external\util::format_string($course->fullname, $context);
@@ -528,7 +556,15 @@ class external extends external_api {
                 'level_four' => new external_value(PARAM_TEXT, 'the name of level 4 category'),
                 'level_five' => new external_value(PARAM_TEXT, 'the name of level 5 category'),
                 'roles' => new external_multiple_structure(new external_value(PARAM_TEXT, 'array with roles for each course')),
-                'enrol_id' => new external_value(PARAM_INT, 'id of user enrolment'),
+                'enrolments' => new external_multiple_structure(
+                    new external_single_structure([
+                        'id' => new external_value(PARAM_INT, 'id of a user enrolment'),
+                        'name' => new external_value(PARAM_TEXT, 'name of this enrolment method'),
+                        'canunenrol' => new external_value(PARAM_BOOL, 'Can this enrolment be manually removed?'),
+                    ])
+                ),
+                'canunenrol' => new external_value(PARAM_BOOL, 'Can the user be unenrolled from at least one method?'),
+                'userid' => new external_value(PARAM_INT, 'id of the user (for unenrol actions)'),
                 // Additional information which could be added: idnumber, sortorder, defaultgroupingid, groupmode, groupmodeforce,
                 // And: ctxid, ctxpath, ctsdepth, ctxinstance, ctxlevel.
             ])),
@@ -594,6 +630,8 @@ class external extends external_api {
         $systemcontext = \context_system::instance();
         self::validate_context($systemcontext);
         \require_capability('moodle/site:viewparticipants', $systemcontext);
+        \require_capability('moodle/site:viewuseridentity', $systemcontext);
+        \require_capability('moodle/user:viewalldetails', $systemcontext);
         $data = [];
         if (get_config('tool_supporter', 'user_table_excludesuspended')) {
             $data['users'] = $DB->get_records(
@@ -948,9 +986,11 @@ class external extends external_api {
         // Select the name of all parent categories.
         $parentcatnames = $DB->get_records_list('course_categories', 'id', $parentcategoriesids, null, 'id,name');
         $pathcategories = [];
-        foreach ($parentcatnames as $val) {
-            // Support multilang course categories.
-            $pathcategories[] = \core_external\util::format_string($val->name, $coursecontext);
+        foreach ($parentcategoriesids as $catid) {
+            if (isset($parentcatnames[$catid])) {
+                // Support multilang course categories.
+                $pathcategories[] = \core_external\util::format_string($parentcatnames[$catid]->name, $coursecontext);
+            }
         }
         $coursedetails['level_one'] = $pathcategories[0];
         isset($pathcategories[1]) ? $coursedetails['level_two'] = $pathcategories[1] : $coursedetails['level_two'] = "";
@@ -991,8 +1031,16 @@ class external extends external_api {
             0
         );
         $users = [];
-        $userenrolments = $DB->get_records_sql('SELECT ue.userid, ue.id, ue.enrolid FROM {user_enrolments} ue,
-                                               {enrol} e WHERE e.id = ue.enrolid AND e.courseid = ?', [$courseid]);
+        $userenrolmentrecords = $DB->get_records_sql(
+            'SELECT ue.id, ue.userid, ue.enrolid FROM {user_enrolments} ue
+       JOIN {enrol} e ON e.id = ue.enrolid WHERE e.courseid = ?',
+            [$courseid]
+        );
+
+        $userenrolments = [];
+        foreach ($userenrolmentrecords as $record) {
+            $userenrolments[$record->userid][] = $record;
+        }
         foreach ($usersraw as $u) {
             $u = (array)$u;
 
@@ -1006,35 +1054,52 @@ class external extends external_api {
                 $u['lastaccess'] = get_string('never', 'moodle');
             } else {
                 $u['lastaccess'] = date('Y-m-d H:i:s', $userlastaccess);
+                $u['lastaccess'] = userdate($userlastaccess, get_string('strftimesecondsdatetimeshort', 'tool_supporter'));
             }
 
             // Find user specific roles, but without parent context (no global roles).
+            // A user can have the same role assigned multiple times (e.g. via different
+            // enrolment methods), so deduplicate by roleid.
             $rolesofuser = get_user_roles($coursecontext, $u['id'], false);
             $userroles = [];
             foreach ($rolesofuser as $role) {
-                $userroles[] = $usedrolesincourse[$role->roleid];
+                $userroles[$role->roleid] = $usedrolesincourse[$role->roleid];
             }
-            $u['roles'] = $userroles;
-            $u['enrol_id'] = $userenrolments[$u['id']]->id;
+            $u['roles'] = array_values($userroles);
 
-            // Get enrol instance name for this user.
-            $enrolid = $userenrolments[$u['id']]->enrolid;
-            $instance = $DB->get_record('enrol', ['id' => $enrolid], '*', MUST_EXIST);
-            $plugin = enrol_get_plugin($instance->enrol);
-            $u['enrol_name'] = $plugin->get_instance_name($instance);
+            $enrolments = [];
+            $canunenrol = false;
+            foreach ($userenrolments[$u['id']] ?? [] as $enrolment) {
+                $instance = $DB->get_record('enrol', ['id' => $enrolment->enrolid], '*', MUST_EXIST);
+                $plugin = enrol_get_plugin($instance->enrol);
+                $allowunenrol = $plugin->allow_unenrol($instance);
+                if ($allowunenrol) {
+                    $canunenrol = true;
+                }
+                $enrolments[] = [
+                    'id' => $enrolment->id,
+                    'name' => $plugin->get_instance_name($instance),
+                    'canunenrol' => $allowunenrol,
+                ];
+            }
+            $u['enrolments'] = $enrolments;
+            $u['canunenrol'] = $canunenrol;
 
             $users[] = $u;
         }
 
         // Get Activities in course.
         $activities = [];
-        $modules = \course_modinfo::get_array_of_activities(get_course($courseid));
-        foreach ($modules as $mo) {
-            $section = \get_section_name($courseid, $mo->section);
-            // Support section and activity multilang names.
-            $activity = ['section' => \core_external\util::format_string($section, $coursecontext),
-                'activity' => get_string('pluginname', $mo->mod),
-                'name' => \core_external\util::format_string($mo->name, $coursecontext), 'visible' => $mo->visible];
+        $modinfo = get_fast_modinfo($courseid);
+        $cms = $modinfo->get_cms();
+        foreach ($cms as $cm) {
+            $section = \get_section_name($courseid, $cm->sectionnum);
+            $activity = [
+                'section' => \core_external\util::format_string($section, $coursecontext),
+                'activity' => get_string('pluginname', $cm->modname),
+                'name' => \core_external\util::format_string($cm->name, $coursecontext),
+                'visible' => $cm->visible,
+            ];
             $activities[] = $activity;
         }
 
@@ -1158,8 +1223,14 @@ class external extends external_api {
                     'lastname' => new external_value(PARAM_RAW, 'lastname of user'),
                     'lastaccess' => new external_value(PARAM_RAW, 'lastaccess of the user to the course'),
                     'roles' => new external_multiple_structure(new external_value(PARAM_TEXT, 'array with roles for each user')),
-                    'enrol_id' => new external_value(PARAM_INT, 'id of user enrolment to course'),
-                    'enrol_name' => new external_value(PARAM_TEXT, 'name of user enrolment'),
+                    'enrolments' => new external_multiple_structure(
+                        new external_single_structure([
+                            'id' => new external_value(PARAM_INT, 'id of a user enrolment'),
+                            'name' => new external_value(PARAM_TEXT, 'name of this enrolment method'),
+                            'canunenrol' => new external_value(PARAM_BOOL, 'Can this enrolment be manually removed?'),
+                        ])
+                    ),
+                    'canunenrol' => new external_value(PARAM_BOOL, 'Can the user be unenrolled from at least one method?'),
                 ])
             ),
             'activities' => new external_multiple_structure(
@@ -1391,7 +1462,7 @@ class external extends external_api {
     public static function duplicate_course_parameters() {
         return new external_function_parameters(
             [
-                'courseid' => new external_value(PARAM_RAW, 'id of course you want to be duplicated and then shown'),
+                'courseid' => new external_value(PARAM_INT, 'id of course you want to be duplicated and then shown'),
             ]
         );
     }
@@ -1406,6 +1477,7 @@ class external extends external_api {
      * @throws invalid_parameter_exception
      */
     public static function duplicate_course($courseid) {
+        global $DB;
         // Check parameters.
         $params = self::validate_parameters(self::duplicate_course_parameters(), ['courseid' => $courseid]);
         $courseid = $params['courseid'];
@@ -1420,7 +1492,12 @@ class external extends external_api {
         $newcategoryid = $oldcourse["category"];
         $newvisible = $oldcourse["visible"];
         $newfullname = $oldcourse["fullname"] . " - duplicated";
-        $newshortname = $oldcourse["shortname"] . " - duplicated" . rand(0, 1000); // Add random number to avoid shortnametaken.
+
+        // Iterate up until we find a shortname that is not taken, to avoid shortnametaken.
+        $i = 1;
+        do {
+            $newshortname = $oldcourse['shortname'] . ' - duplicated ' . $i++;
+        } while ($DB->record_exists('course', ['shortname' => $newshortname]));
 
         $options = [
             ['name' => 'activities', 'value' => 1],
@@ -1457,5 +1534,75 @@ class external extends external_api {
                 'shortname' => new external_value(PARAM_TEXT, 'short name'),
             ]
         );
+    }
+    // ------------------------------------------------------------------------------------------------------------------------
+
+    /**
+     * Returns description of input parameters
+     * @return external_function_parameters
+     */
+    public static function unenrol_user_from_course_parameters() {
+        return new external_function_parameters(
+            [
+                'userid' => new external_value(PARAM_INT, 'id of the user to unenrol'),
+                'courseid' => new external_value(PARAM_INT, 'id of the course to unenrol from'),
+            ]
+        );
+    }
+
+    /**
+     * Unenrols a user from a course using all of their enrolment methods.
+     *
+     * @param int $userid Id of the user to unenrol
+     * @param int $courseid Id of the course to unenrol from
+     * @return array
+     * @throws \dml_exception
+     * @throws \required_capability_exception
+     * @throws \restricted_context_exception
+     * @throws invalid_parameter_exception
+     */
+    public static function unenrol_user_from_course($userid, $courseid) {
+        global $DB;
+
+        $params = self::validate_parameters(
+            self::unenrol_user_from_course_parameters(),
+            ['userid' => $userid, 'courseid' => $courseid]
+        );
+        $userid = $params['userid'];
+        $courseid = $params['courseid'];
+
+        $coursecontext = \context_course::instance($courseid);
+        self::validate_context($coursecontext);
+        \require_capability('enrol/manual:unenrol', $coursecontext);
+
+        $userenrolments = $DB->get_records_sql(
+            'SELECT ue.id, ue.enrolid FROM {user_enrolments} ue
+               JOIN {enrol} e ON e.id = ue.enrolid WHERE e.courseid = ? AND ue.userid = ?',
+            [$courseid, $userid]
+        );
+
+        $removedcount = 0;
+        foreach ($userenrolments as $enrolment) {
+            $instance = $DB->get_record('enrol', ['id' => $enrolment->enrolid], '*', MUST_EXIST);
+            $plugin = enrol_get_plugin($instance->enrol);
+            if ($plugin->allow_unenrol($instance)) {
+                $plugin->unenrol_user($instance, $userid);
+                $removedcount++;
+            }
+        }
+
+        return ['success' => true, 'removedcount' => $removedcount];
+    }
+
+    /**
+     * Specifies the return values
+     *
+     * @return external_single_structure
+     */
+    public static function unenrol_user_from_course_returns() {
+        return new external_single_structure([
+            'success' => new external_value(PARAM_BOOL, 'Was the operation successful'),
+            'removedcount' => new external_value(PARAM_INT, 'Number of enrolments removed'),
+        ]);
     }
 }

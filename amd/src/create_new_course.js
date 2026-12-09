@@ -97,9 +97,9 @@ define(['jquery', 'core/ajax', 'core/templates', 'core/notification', 'core/str'
                                     var wantedShortname = $('#new_course_short_name_input')[0].value;
                                     str.get_string('shortnametaken', 'error', wantedShortname).done(
                                             function(shortnametakenString) {
-                                                var errorMessage = "Possible problem: " + shortnametakenString + "<br><br>";
+                                                var errorMessage = str.get_string('possible_problem', 'tool_supporter') + ": " + shortnametakenString + "<br><br>";
                                                 if (error.message) {
-                                                    errorMessage += "Error-Message:<br>" + error.message + "<br><br>";
+                                                    errorMessage += str.get_string('Error-Message', 'tool_supporter') + ":<br>" + error.message + "<br><br>";
                                                 }
                                                 if (error.debuginfo) {
                                                     errorMessage += "Debuginfo:<br>" + error.debuginfo + "<br><br>";

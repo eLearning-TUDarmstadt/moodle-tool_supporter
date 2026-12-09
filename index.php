@@ -41,6 +41,9 @@ $PAGE->requires->css('/admin/tool/supporter/style/dataTables.bootstrap4.css');
 // Needed for Paging-Buttons and spacing in tables, version 1.10.18.
 $PAGE->requires->css('/admin/tool/supporter/style/jquery.dataTables.css');
 $PAGE->requires->css('/admin/tool/supporter/style/styles.css');
+// Needed for confirm dialog when unenrolling users from courses.
+$PAGE->requires->strings_for_js(['unenroltitle', 'unenrolconfirm'], 'tool_supporter');
+$PAGE->requires->strings_for_js(['yes', 'no'], 'moodle');
 
 
 
@@ -56,10 +59,9 @@ $coursedetail = $output->render(new \tool_supporter\output\course_detail());
 $PAGE->set_headingmenu($index);
 
 // Force collapsed flat navigation for this page only.
-$oldpref = get_user_preferences('drawer-open-nav');
-set_user_preference('drawer-open-nav', false);
+$PAGE->add_body_class('drawer-closed');
+
 echo $output->header();
-set_user_preference('drawer-open-nav', $oldpref);
 
 echo'
     <div class="row">

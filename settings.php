@@ -230,7 +230,7 @@ if ($hassiteconfig) {
     ));
     $settings->add(new admin_setting_configcheckbox(
         'tool_supporter/course_details_showid',
-        'ID',
+        get_string('id', 'tool_supporter'),
         "",
         1
     ));

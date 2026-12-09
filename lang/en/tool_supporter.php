@@ -22,12 +22,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['Error-Message'] = 'Error-Message';
 $string['beingduplicated'] = "The course is being duplicated. This may take a while.";
 $string['enable_selfenrolment'] = 'Activate self enrolment and set password';
+$string['id'] = 'ID';
 $string['level'] = 'Level';
 $string['pagetitle'] = 'Moodle-Supporter';
 $string['plugincategory'] = 'Supporter';
 $string['pluginname'] = 'Supporter';
+$string['possible_problem'] = 'Possible problem';
 $string['privacy:metadata'] = 'This plugin does not save user-specific data, only global settings.';
 $string['refreshcourses'] = 'Refresh';
 $string['refreshusers'] = 'Refresh';
@@ -62,5 +65,8 @@ $string['sett_user_table_pagelength'] = 'The amount of user-courses shown';
 $string['strftimesecondsdatetimeshort'] = '%d/%m/%Y, %H:%M:%S';
 $string['summer_startdate'] = 'Summer semester start date';
 $string['toolsupporter'] = 'toolsupporter';
+$string['unenrolconfirm'] = 'Are you sure you want to unenrol the user from this course?';
+$string['unenrolnotpossible'] = 'Unenrolment not possible with existing enrolment methods';
+$string['unenroltitle'] = 'Unenrol user from course';
 $string['use_semester_dates'] = 'Use semester start/end date for the course';
 $string['winter_startdate'] = 'Winter semester start date';

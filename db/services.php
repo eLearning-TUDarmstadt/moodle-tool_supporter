@@ -34,7 +34,7 @@ $functions = [
         'description' => 'Get overview of all users',
         'type'        => 'read',
         'ajax'        => true,
-        'capabilities' => 'moodle/site:viewparticipants',
+        'capabilities' => 'moodle/site:viewparticipants,moodle/site:viewuseridentity,moodle/user:viewalldetails',
     ],
     'tool_supporter_get_user_information' => [
         'classname'   => 'tool_supporter\external',
@@ -100,6 +100,15 @@ $functions = [
         'ajax'        => true,
         'capabilities' => 'moodle/course:update',
     ],
+    'tool_supporter_unenrol_user_from_course' => [
+        'classname' => 'tool_supporter\external',
+        'methodname' => 'unenrol_user_from_course',
+        'classpath' => 'tool/supporter/classes/external.php',
+        'description' => 'Unenrols a user from all enrolment methods of a course',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'enrol/manual:unenrol',
+    ],
     'tool_supporter_enrol_user_into_course' => [
         'classname'   => 'tool_supporter\external',
         'methodname'  => 'enrol_user_into_course',
@@ -114,8 +123,8 @@ $functions = [
         'methodname'  => 'get_assignable_roles',
         'classpath'   => 'tool/supporter/classes/external.php',
         'description' => 'Get assignable Roles in the course, e.g. used for enrolling',
-        'type'        => 'read, write',
-        'ajax'        => true,
-        'capabilities' => 'enrol/manual:enrol',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'moodle/course:view',
     ],
 ];
