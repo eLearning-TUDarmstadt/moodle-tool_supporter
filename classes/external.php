@@ -1057,15 +1057,22 @@ class external extends external_api {
             $u['roles'] = array_values($userroles);
 
             $enrolments = [];
+            $canunenrol = false;
             foreach ($userenrolments[$u['id']] ?? [] as $enrolment) {
                 $instance = $DB->get_record('enrol', ['id' => $enrolment->enrolid], '*', MUST_EXIST);
                 $plugin = enrol_get_plugin($instance->enrol);
+                $allowunenrol = $plugin->allow_unenrol($instance);
+                if ($allowunenrol) {
+                    $canunenrol = true;
+                }
                 $enrolments[] = [
                     'id' => $enrolment->id,
                     'name' => $plugin->get_instance_name($instance),
+                    'canunenrol' => $allowunenrol,
                 ];
             }
             $u['enrolments'] = $enrolments;
+            $u['canunenrol'] = $canunenrol;
 
             $users[] = $u;
         }
@@ -1209,8 +1216,10 @@ class external extends external_api {
                         new external_single_structure([
                             'id' => new external_value(PARAM_INT, 'id of a user enrolment'),
                             'name' => new external_value(PARAM_TEXT, 'name of this enrolment method'),
+                            'canunenrol' => new external_value(PARAM_BOOL, 'Can this enrolment be manually removed?'),
                         ])
                     ),
+                    'canunenrol' => new external_value(PARAM_BOOL, 'Can the user be unenrolled from at least one method?'),
                 ])
             ),
             'activities' => new external_multiple_structure(
