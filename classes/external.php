@@ -417,15 +417,23 @@ class external extends external_api {
 
                 // Used for unenrolling users.
                 $enrolments = [];
+                $canunenrol = false;
                 foreach ($userenrolments[$course->id] ?? [] as $enrolment) {
                     $instance = $DB->get_record('enrol', ['id' => $enrolment->enrolid], '*', MUST_EXIST);
                     $plugin = enrol_get_plugin($instance->enrol);
+                    $allowunenrol = $plugin->allow_unenrol($instance);
+                    if ($allowunenrol) {
+                        $canunenrol = true;
+                    }
                     $enrolments[] = [
                         'id' => $enrolment->id,
                         'name' => $plugin->get_instance_name($instance),
+                        'canunenrol' => $allowunenrol,
                     ];
                 }
                 $course->enrolments = $enrolments;
+                $course->canunenrol = $canunenrol;
+                $course->userid = $userid;
 
                 // Support multilang course fullnames.
                 $course->fullname = \core_external\util::format_string($course->fullname, $context);
@@ -552,8 +560,11 @@ class external extends external_api {
                     new external_single_structure([
                         'id' => new external_value(PARAM_INT, 'id of a user enrolment'),
                         'name' => new external_value(PARAM_TEXT, 'name of this enrolment method'),
+                        'canunenrol' => new external_value(PARAM_BOOL, 'Can this enrolment be manually removed?'),
                     ])
                 ),
+                'canunenrol' => new external_value(PARAM_BOOL, 'Can the user be unenrolled from at least one method?'),
+                'userid' => new external_value(PARAM_INT, 'id of the user (for unenrol actions)'),
                 // Additional information which could be added: idnumber, sortorder, defaultgroupingid, groupmode, groupmodeforce,
                 // And: ctxid, ctxpath, ctsdepth, ctxinstance, ctxlevel.
             ])),

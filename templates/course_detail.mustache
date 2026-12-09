@@ -234,16 +234,16 @@ Example context (json):
 	                                <td>{{{roles}}}</td>
 	                                <td>{{lastaccess}}</td>
 									<td>
-									{{^canunenrol}}
-										<a href="#" class="tool_supporter-unenrol-user-disabled text-muted" style="cursor: not-allowed;" title="{{#str}}unenrolnotpossible, tool_supporter{{/str}}" onclick="return false;">
-											{{#pix}} i/delete, core{{/pix}}
-										</a>
-									{{/canunenrol}}
-									{{#canunenrol}}
-										<a href="#" class="tool_supporter-unenrol-user" data-userid="{{id}}" data-courseid="{{#courseDetails}}{{id}}{{/courseDetails}}">
-											{{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
-										</a>
-									{{/canunenrol}}
+										{{#canunenrol}}
+											<a href="#" class="tool_supporter-unenrol" data-userid="{{id}}" data-courseid="{{#courseDetails}}{{id}}{{/courseDetails}}" data-refresh="course">
+												{{#pix}} i/delete, core, {{#str}}unenrol, enrol{{/str}}{{/pix}}
+											</a>
+										{{/canunenrol}}
+										{{^canunenrol}}
+											<a href="#" class="tool_supporter-unenrol-disabled text-muted" style="cursor: not-allowed;" title="{{#str}}unenrolnotpossible, tool_supporter{{/str}}" onclick="return false;">
+												{{#pix}} i/delete, core{{/pix}}
+											</a>
+										{{/canunenrol}}
 									</td>
 	                            </tr>
 	                            {{/users}}

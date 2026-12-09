@@ -35,6 +35,19 @@ define(['jquery', 'core/ajax', 'core/notification', 'core/templates'], function 
         }).fail(Notification.exception);
     };
 
+    var refreshUserDetails = function (userid) {
+        Ajax.call([{
+            methodname: 'tool_supporter_get_user_information',
+            args: { userid: userid },
+        }])[0].done(function (data) {
+            Templates.render('tool_supporter/user_detail', data[0]).done(function (html, js) {
+                $('[data-region="user_details"]').replaceWith(html);
+                $('[data-region="user_details"]').show();
+                Templates.runTemplateJS(js);
+            }).fail(Notification.exception);
+        }).fail(Notification.exception);
+    };
+
     return {
         init: function () {
             if (initialised) {
@@ -42,11 +55,13 @@ define(['jquery', 'core/ajax', 'core/notification', 'core/templates'], function 
             }
             initialised = true;
 
-            $(document).on('click', '.tool_supporter-unenrol-user', function (e) {
+            $(document).on('click', '.tool_supporter-unenrol', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                var userid = $(this).data('userid');
-                var courseid = $(this).data('courseid');
+                var $el = $(this);
+                var userid = $el.data('userid');
+                var courseid = $el.data('courseid');
+                var refresh = $el.data('refresh');
 
                 Notification.confirm(
                     M.util.get_string('unenroltitle', 'tool_supporter'),
@@ -58,7 +73,11 @@ define(['jquery', 'core/ajax', 'core/notification', 'core/templates'], function 
                             methodname: 'tool_supporter_unenrol_user_from_course',
                             args: { userid: userid, courseid: courseid },
                         }])[0].done(function () {
-                            refreshCourseDetails(courseid);
+                            if (refresh === 'user') {
+                                refreshUserDetails(userid);
+                            } else {
+                                refreshCourseDetails(courseid);
+                            }
                         }).fail(Notification.exception);
                     }
                 );
