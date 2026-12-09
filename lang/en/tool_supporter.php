@@ -22,9 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['Error-Message'] = 'Error-Message';
 $string['beingduplicated'] = "The course is being duplicated. This may take a while.";
 $string['enable_selfenrolment'] = 'Activate self enrolment and set password';
-$string['Error-Message'] = 'Error-Message';
 $string['id'] = 'ID';
 $string['level'] = 'Level';
 $string['pagetitle'] = 'Moodle-Supporter';
@@ -65,7 +65,7 @@ $string['sett_user_table_pagelength'] = 'The amount of user-courses shown';
 $string['strftimesecondsdatetimeshort'] = '%d/%m/%Y, %H:%M:%S';
 $string['summer_startdate'] = 'Summer semester start date';
 $string['toolsupporter'] = 'toolsupporter';
-$string['unenroltitle'] = 'Unenrol user from course';
 $string['unenrolconfirm'] = 'Are you sure you want to unenrol the user from this course?';
+$string['unenroltitle'] = 'Unenrol user from course';
 $string['use_semester_dates'] = 'Use semester start/end date for the course';
 $string['winter_startdate'] = 'Winter semester start date';

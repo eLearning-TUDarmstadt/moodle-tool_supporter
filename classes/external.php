@@ -240,7 +240,7 @@ class external extends external_api {
 
         $enrolment = ['courseid' => $courseid, 'userid' => $userid, 'roleid' => $roleid];
         $enrolments[] = $enrolment;
-        // Check that the user has the permissions
+        // Check that the user has the permissions.
         \require_capability('moodle/course:view', $context);
         \require_capability('enrol/manual:enrol', $context);
         \enrol_manual_external::enrol_users($enrolments);
@@ -1080,7 +1080,7 @@ class external extends external_api {
                 'section' => \core_external\util::format_string($section, $coursecontext),
                 'activity' => get_string('pluginname', $cm->modname),
                 'name' => \core_external\util::format_string($cm->name, $coursecontext),
-                'visible' => $cm->visible
+                'visible' => $cm->visible,
             ];
             $activities[] = $activity;
         }
@@ -1472,14 +1472,12 @@ class external extends external_api {
         $newcategoryid = $oldcourse["category"];
         $newvisible = $oldcourse["visible"];
         $newfullname = $oldcourse["fullname"] . " - duplicated";
-        //$newshortname = $oldcourse["shortname"] . " - duplicated" . rand(0, 1000); // Add random number to avoid shortnametaken.
-        // iterate up until we find a shortname that is not taken, to avoid shortnametaken.
+
+        // Iterate up until we find a shortname that is not taken, to avoid shortnametaken.
         $i = 1;
         do {
             $newshortname = $oldcourse['shortname'] . ' - duplicated ' . $i++;
         } while ($DB->record_exists('course', ['shortname' => $newshortname]));
-
-
 
         $options = [
             ['name' => 'activities', 'value' => 1],
@@ -1523,8 +1521,7 @@ class external extends external_api {
      * Returns description of input parameters
      * @return external_function_parameters
      */
-    public static function unenrol_user_from_course_parameters()
-    {
+    public static function unenrol_user_from_course_parameters() {
         return new external_function_parameters(
             [
                 'userid' => new external_value(PARAM_INT, 'id of the user to unenrol'),
@@ -1544,8 +1541,7 @@ class external extends external_api {
      * @throws \restricted_context_exception
      * @throws invalid_parameter_exception
      */
-    public static function unenrol_user_from_course($userid, $courseid)
-    {
+    public static function unenrol_user_from_course($userid, $courseid) {
         global $DB;
 
         $params = self::validate_parameters(
@@ -1583,8 +1579,7 @@ class external extends external_api {
      *
      * @return external_single_structure
      */
-    public static function unenrol_user_from_course_returns()
-    {
+    public static function unenrol_user_from_course_returns() {
         return new external_single_structure([
             'success' => new external_value(PARAM_BOOL, 'Was the operation successful'),
             'removedcount' => new external_value(PARAM_INT, 'Number of enrolments removed'),
